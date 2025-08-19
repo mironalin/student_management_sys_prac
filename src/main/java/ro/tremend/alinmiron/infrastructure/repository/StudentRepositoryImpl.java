@@ -50,11 +50,11 @@ public class StudentRepositoryImpl implements StudentRepository {
 
     @Override
     public Student save(Student student) {
-        if (student.getId() != null) {
+        if (student.getId() == null) {
             return insert(student);
+        } else {
+            return update(student);
         }
-
-        return update(student);
     }
 
     private Student update(Student student) {
@@ -212,9 +212,9 @@ public class StudentRepositoryImpl implements StudentRepository {
     public void updateStudentEmailById(Integer id, String email) {
         logger.debug("Updating student email by ID: {} to {}", id, email);
 
+        // Validate email format using domain validation (don't save the temp student!)
         try {
-            Student tempStudent = new Student("temp", email, 20, LocalDate.now().minusYears(1), 5.0);
-            save(tempStudent);
+            new Student("temp", email, 20, LocalDate.now().minusYears(1), 5.0);
         } catch (InvalidStudentDataException e) {
             logger.error("Invalid email format: {}", email);
             throw e;
