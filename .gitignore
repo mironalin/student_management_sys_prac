@@ -1,0 +1,9 @@
+.vscode/settings.json
+src/main/test/
+src/test/
+target/
+.idea/
+.vscode/
+.DS_Store
+.mvn/
+PROJECT_CONTEXT.md
