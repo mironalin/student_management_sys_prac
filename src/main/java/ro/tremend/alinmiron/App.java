@@ -2,29 +2,34 @@ package ro.***REMOVED***.alinmiron;
 
 import ro.***REMOVED***.alinmiron.infrastructure.database.DatabaseConnectionManager;
 import org.flywaydb.core.Flyway;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Student Management System - Main Application Entry Point
  */
 public class App {
+
+    private static final Logger logger = LoggerFactory.getLogger(App.class);
+
     public static void main(String[] args) {
-        System.out.println("=== Student Management System ===");
+        logger.info("=== Student Management System ===");
 
         // Test database connection
-        System.out.println("1. Testing database connection...");
+        logger.info("1. Testing database connection...");
         DatabaseConnectionManager dbManager = DatabaseConnectionManager.getInstance();
 
         if (dbManager.testConnection()) {
-            System.out.println("✅ Database connection successful!");
-            System.out.println("   Connected to: " + dbManager.getDatabaseUrl());
+            logger.info("✅ Database connection successful!");
+            logger.info("   Connected to: " + dbManager.getDatabaseUrl());
         } else {
-            System.err.println("❌ Database connection failed!");
-            System.err.println("   Please check the MySQL/MariaDB server and configuration in application.properties");
+            logger.error("❌ Database connection failed!");
+            logger.error("   Please check the MySQL/MariaDB server and configuration in application.properties");
             return;
         }
 
         // Run Flyway migrations
-        System.out.println("\n2. Running database migrations...");
+        logger.info("\n2. Running database migrations...");
         try {
             Flyway flyway = Flyway.configure()
                     .dataSource(dbManager.getDatabaseUrl(),
@@ -35,15 +40,15 @@ public class App {
                     .load();
 
             int migrationsApplied = flyway.migrate().migrationsExecuted;
-            System.out.println("✅ Database migrations completed!");
-            System.out.println("   Migrations applied: " + migrationsApplied);
+            logger.info("✅ Database migrations completed!");
+            logger.info("   Migrations applied: " + migrationsApplied);
 
         } catch (Exception e) {
-            System.err.println("❌ Migration failed: " + e.getMessage());
+            logger.error("❌ Migration failed: " + e.getMessage());
             e.printStackTrace();
             return;
         }
 
-        System.out.println("\n🚀 Application initialized successfully!");
+        logger.info("\n🚀 Application initialized successfully!");
     }
 }

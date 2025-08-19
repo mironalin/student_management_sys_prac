@@ -7,6 +7,9 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Properties;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 /**
  * Manages database connections and configuration.
  * Reads configuration from application.properties and provides connection
@@ -17,6 +20,7 @@ public class DatabaseConnectionManager {
     private static final String PROPERTIES_FILE = "application.properties";
     private static DatabaseConnectionManager instance;
     private Properties properties;
+    private static final Logger logger = LoggerFactory.getLogger(DatabaseConnectionManager.class);
 
     private DatabaseConnectionManager() {
         loadProperties();
@@ -78,9 +82,15 @@ public class DatabaseConnectionManager {
      */
     public boolean testConnection() {
         try (Connection connection = getConnection()) {
-            return connection != null && !connection.isClosed();
+            boolean isConnected = connection != null && !connection.isClosed();
+            if (isConnected) {
+                logger.info("Database connection test successful");
+            } else {
+                logger.error("Database connection test failed - connection is null or closed");
+            }
+            return isConnected;
         } catch (SQLException e) {
-            System.err.println("Database connection test failed: " + e.getMessage());
+            logger.error("Database connection test failed: {}", e.getMessage(), e);
             return false;
         }
     }
