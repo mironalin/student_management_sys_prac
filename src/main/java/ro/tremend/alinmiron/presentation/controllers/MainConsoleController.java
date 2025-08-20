@@ -1,9 +1,11 @@
-package ro.***REMOVED***.alinmiron.presentation;
+package ro.***REMOVED***.alinmiron.presentation.controllers;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import ro.***REMOVED***.alinmiron.application.StudentService;
+import ro.***REMOVED***.alinmiron.presentation.ConsoleManager;
+import ro.***REMOVED***.alinmiron.presentation.MenuSystem;
 import ro.***REMOVED***.alinmiron.application.ExcelService;
 
 /**
@@ -47,6 +49,27 @@ public class MainConsoleController {
 
         // Run menu loop with persistent header
         menuSystem.run();
+
+        // Clean shutdown when menu exits
+        shutdown();
+    }
+
+    /**
+     * Perform clean shutdown of the application
+     */
+    private void shutdown() {
+        logger.info("Shutting down application");
+
+        // Clean up resources
+        try {
+            ConsoleManager.cleanup();
+            logger.info("Resources cleaned up successfully");
+        } catch (Exception e) {
+            logger.warn("Error during cleanup: " + e.getMessage());
+        }
+
+        // Force application termination
+        System.exit(0);
     }
 
     /**
