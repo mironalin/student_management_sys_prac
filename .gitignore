@@ -7,4 +7,5 @@ target/
 .DS_Store
 .mvn/
 PROJECT_CONTEXT.md
-logs/student-management.log
+logs/
+exports/
