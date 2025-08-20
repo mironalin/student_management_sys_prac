@@ -96,6 +96,32 @@ public class StudentService {
         logger.info("Student email updated successfully for student with ID: {}", id);
     }
 
+    public Student updateStudent(Student student) {
+        logger.info("Updating student: {} (ID: {})", student.getName(), student.getId());
+
+        if (student.getId() == null) {
+            throw new InvalidStudentDataException("Student ID is required for update operations");
+        }
+
+        // Verify student exists
+        Student existingStudent = findStudentById(student.getId());
+
+        // Check email uniqueness if email is being changed
+        if (!existingStudent.getEmail().equals(student.getEmail())) {
+            Optional<Student> studentWithEmail = studentRepository.findByEmail(student.getEmail());
+            if (studentWithEmail.isPresent() && !studentWithEmail.get().getId().equals(student.getId())) {
+                throw new InvalidStudentDataException(
+                        "Email " + student.getEmail() + " is already taken by another student");
+            }
+        }
+
+        // Use repository save method which handles updates when ID is present
+        Student updatedStudent = studentRepository.save(student);
+
+        logger.info("Successfully updated student: {} (ID: {})", updatedStudent.getName(), updatedStudent.getId());
+        return updatedStudent;
+    }
+
     public void deleteStudent(Integer id) {
         logger.info("Deleting student with ID: {}", id);
 
@@ -369,60 +395,6 @@ public class StudentService {
     }
 
     // =====================================
-    // SEARCH OPERATIONS (Hybrid Approach)
-    // =====================================
-
-    /**
-     * Multi-criteria search using repository methods where possible
-     */
-    public List<Student> searchStudents(String namePattern, Double minGrade, Integer maxAge) {
-        logger.info("Multi-criteria search: name='{}', minGrade={}, maxAge={}", namePattern, minGrade, maxAge);
-
-        // ✅ Use specific repository methods for optimal database queries
-        if (namePattern != null && minGrade != null && maxAge != null) {
-            return studentRepository.findByNameAndMinGradeAndMaxAge(namePattern, minGrade, maxAge);
-        } else if (minGrade != null && maxAge != null) {
-            return studentRepository.findByMinGradeAndMaxAge(minGrade, maxAge);
-        } else if (namePattern != null && minGrade != null) {
-            return studentRepository.findByNameAndMinGrade(namePattern, minGrade);
-        } else if (namePattern != null && maxAge != null) {
-            return studentRepository.findByNameAndMaxAge(namePattern, maxAge);
-        } else if (namePattern != null) {
-            return studentRepository.findByNameContaining(namePattern);
-        } else if (minGrade != null) {
-            return studentRepository.findByGradeGreaterThanEqual(minGrade);
-        } else if (maxAge != null) {
-            // ✅ Repository method + Streams for "less than or equal" logic
-            return studentRepository.findAll().stream()
-                    .filter(student -> student.getAge() <= maxAge)
-                    .sorted(Comparator.comparing(Student::getAge).reversed())
-                    .collect(Collectors.toList());
-        } else {
-            return getAllStudents(); // Already sorted
-        }
-    }
-
-    /**
-     * Advanced filtering with Streams for complex criteria
-     */
-    public List<Student> findStudentsByCriteria(String namePattern, Double minGrade, Double maxGrade,
-            Integer minAge, Integer maxAge) {
-        logger.info("Advanced filtering using Streams API");
-
-        // ✅ Repository gets base data, Streams for complex filtering
-        return studentRepository.findAll().stream()
-                .filter(student -> namePattern == null ||
-                        student.getName().toLowerCase().contains(namePattern.toLowerCase()))
-                .filter(student -> minGrade == null || student.getGrade() >= minGrade)
-                .filter(student -> maxGrade == null || student.getGrade() <= maxGrade)
-                .filter(student -> minAge == null || student.getAge() >= minAge)
-                .filter(student -> maxAge == null || student.getAge() <= maxAge)
-                .sorted(Comparator.comparing(Student::getGrade).reversed()
-                        .thenComparing(Student::getName))
-                .collect(Collectors.toList());
-    }
-
-    // =====================================
     // PAGINATION (Repository + Streams)
     // =====================================
 
@@ -502,5 +474,85 @@ public class StudentService {
         // ✅ Repository bulk method for efficient batch insert
         studentRepository.saveAll(students);
         logger.info("Successfully created {} students", students.size());
+    }
+
+    /**
+     * Get students with pagination support
+     */
+    public List<Student> getStudentsPaginated(int offset, int limit) {
+        logger.debug("Getting students paginated: offset={}, limit={}", offset, limit);
+
+        if (offset < 0) {
+            throw new IllegalArgumentException("Offset cannot be negative");
+        }
+        if (limit <= 0) {
+            throw new IllegalArgumentException("Limit must be positive");
+        }
+
+        // ✅ Repository pagination method for efficient database queries
+        return studentRepository.findAll(offset, limit);
+    }
+
+    // ===== MULTI-CRITERIA SEARCH METHODS =====
+
+    /**
+     * Find students by multiple criteria (flexible search)
+     * Supports combinations of name pattern, grade ranges, and age limits
+     */
+    public List<Student> findStudentsByCriteria(String namePattern, Double minGrade, Double maxGrade,
+            Integer minAge, Integer maxAge) {
+        logger.debug("Multi-criteria search: name={}, minGrade={}, maxGrade={}, minAge={}, maxAge={}",
+                namePattern, minGrade, maxGrade, minAge, maxAge);
+
+        // Determine which repository method to use based on provided criteria
+        boolean hasName = namePattern != null && !namePattern.trim().isEmpty();
+        boolean hasMinGrade = minGrade != null;
+        boolean hasMaxAge = maxAge != null;
+
+        List<Student> results;
+
+        if (hasName && hasMinGrade && hasMaxAge) {
+            // ✅ Repository method for full criteria
+            results = studentRepository.findByNameAndMinGradeAndMaxAge(namePattern.trim(), minGrade, maxAge);
+        } else if (hasMinGrade && hasMaxAge) {
+            // ✅ Repository method for grade + age
+            results = studentRepository.findByMinGradeAndMaxAge(minGrade, maxAge);
+        } else if (hasName && hasMinGrade) {
+            // ✅ Repository method for name + grade
+            results = studentRepository.findByNameAndMinGrade(namePattern.trim(), minGrade);
+        } else if (hasName && hasMaxAge) {
+            // ✅ Repository method for name + age
+            results = studentRepository.findByNameAndMaxAge(namePattern.trim(), maxAge);
+        } else if (hasName) {
+            // ✅ Repository method for name only
+            results = studentRepository.findByNameContaining(namePattern.trim());
+        } else if (hasMinGrade) {
+            // ✅ Repository method for grade only
+            results = studentRepository.findByGradeGreaterThanEqual(minGrade);
+        } else {
+            // No criteria provided - return all students
+            logger.warn("No search criteria provided, returning all students");
+            results = studentRepository.findAll();
+        }
+
+        // ✅ Apply additional Streams filtering for maxGrade and minAge (not directly
+        // supported by repository)
+        if (maxGrade != null || minAge != null) {
+            results = results.stream()
+                    .filter(student -> maxGrade == null || student.getGrade() <= maxGrade)
+                    .filter(student -> minAge == null || student.getAge() >= minAge)
+                    .sorted(Comparator.comparing(Student::getName))
+                    .collect(Collectors.toList());
+        }
+
+        logger.info("Multi-criteria search found {} students", results.size());
+        return results;
+    }
+
+    /**
+     * Find students with simplified criteria interface
+     */
+    public List<Student> searchStudents(String namePattern, Double minGrade, Integer maxAge) {
+        return findStudentsByCriteria(namePattern, minGrade, null, null, maxAge);
     }
 }
