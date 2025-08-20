@@ -257,20 +257,51 @@ The following showcase the running application:
 Built with **Domain-Driven Design (DDD)** principles:
 
 ```
-src/main/java/ro/***REMOVED***/alinmiron/
-├── domain/                     # 🏛️ Business Logic
-│   ├── Student.java           # Domain entity with business rules
-│   └── StudentRepository.java # Domain interface
-├── application/               # 🔄 Use Cases & Coordination
-│   ├── StudentService.java   # Core business operations
-│   └── ExcelService.java     # Excel operations
-├── infrastructure/           # 🔧 Technical Implementation
-│   ├── repository/           # JDBC implementations
-│   └── excel/               # Excel readers/writers
-└── presentation/            # 🖥️ CLI Interface
-    ├── ConsoleManager.java  # Terminal management
-    ├── MenuSystem.java      # Navigation logic
-    └── controllers/         # Feature controllers
+├── pom.xml                                 # Maven configuration
+├── start.sh                               # Linux/macOS startup script  
+├── start.bat                              # Windows startup script
+├── .gitignore                             # Git ignore configuration
+├── README.md                              # Project documentation
+├── exports/                               # Excel export output directory
+├── logs/                                  # Application logs directory
+└── src/
+    ├── main/
+    │   ├── java/ro/***REMOVED***/alinmiron/
+    │   │   ├── App.java                   # 🚀 Main application entry point
+    │   │   ├── domain/                    # 🏛️ Domain Layer (Business Logic)
+    │   │   │   ├── Student.java           # Domain entity with business rules
+    │   │   │   ├── StudentRepository.java # Domain interface (contract)
+    │   │   │   └── exceptions/            # Domain-specific exceptions
+    │   │   │       ├── InvalidStudentDataException.java
+    │   │   │       └── StudentNotFoundException.java
+    │   │   ├── application/               # 🔄 Application Layer (Use Cases)
+    │   │   │   ├── StudentService.java    # Core business operations
+    │   │   │   ├── ExcelService.java      # Excel operations coordination
+    │   │   │   └── StudentStatistics.java # Statistics value object
+    │   │   ├── infrastructure/            # 🔧 Infrastructure Layer (Technical)
+    │   │   │   ├── database/
+    │   │   │   │   └── DatabaseConnectionManager.java # Connection management
+    │   │   │   ├── excel/
+    │   │   │   │   ├── ExcelReader.java   # Excel file reading
+    │   │   │   │   └── ExcelWriter.java   # Excel file writing
+    │   │   │   └── repository/
+    │   │   │       └── StudentRepositoryImpl.java # JDBC implementation
+    │   │   └── presentation/              # 🖥️ Presentation Layer (CLI)
+    │   │       ├── ConsoleManager.java    # Terminal management and styling
+    │   │       ├── MenuSystem.java        # Navigation and menu logic
+    │   │       ├── InputHandler.java      # User input with validation
+    │   │       ├── DisplayRenderer.java   # Data visualization
+    │   │       └── controllers/           # Feature-specific controllers
+    │   │           ├── MainConsoleController.java
+    │   │           ├── StudentManagementController.java
+    │   │           ├── ReportsController.java
+    │   │           └── ExcelOperationsController.java
+    │   └── resources/
+    │       ├── application.properties     # Database & app configuration
+    │       ├── logback.xml               # Logging configuration
+    │       └── db/migration/             # Database schema migrations
+    │           └── V1__Create_students_table.sql
+    └── test/java/ro/***REMOVED***/alinmiron/   # 🧪 Test directory (empty - ready for tests)
 ```
 
 ## 📊 Code Examples
