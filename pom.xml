@@ -26,6 +26,12 @@
       <version>1.5.18</version>
     </dependency>
 
+    <!-- Bridge Log4j calls to SLF4J (for Apache POI compatibility) -->
+    <dependency>
+      <groupId>org.apache.logging.log4j</groupId>
+      <artifactId>log4j-to-slf4j</artifactId>
+      <version>2.25.1</version>
+    </dependency>
 
     <dependency>
       <groupId>commons-validator</groupId>
