@@ -57,6 +57,14 @@ public class StudentService {
                 .orElseThrow(() -> new StudentNotFoundException(id));
     }
 
+    public Student findStudentByEmail(String email) {
+        logger.info("Finding student by email: {}", email);
+
+        // ✅ Direct repository method usage
+        return studentRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Student not found with email: " + email));
+    }
+
     public List<Student> getAllStudents() {
         logger.info("Retrieving all students");
 
