@@ -9,6 +9,7 @@ import ro.***REMOVED***.alinmiron.application.StudentService;
 import ro.***REMOVED***.alinmiron.application.ExcelService;
 import ro.***REMOVED***.alinmiron.domain.StudentRepository;
 import ro.***REMOVED***.alinmiron.presentation.*;
+import ro.***REMOVED***.alinmiron.presentation.controllers.MainConsoleController;
 
 /**
  * Student Management System - Main Entry Point
@@ -55,13 +56,12 @@ public class App {
     }
 
     /**
-     * Display animated welcome screen
+     * Display welcome screen (fast, no animations)
      */
     private static void displayWelcome() {
         ConsoleManager.clearScreen();
-        ConsoleManager.hideCursor();
 
-        // Animated welcome sequence
+        // Simple welcome display
         String[] welcomeLines = {
                 "╔══════════════════════════════════════════════════════════════╗",
                 "║                                                              ║",
@@ -70,58 +70,52 @@ public class App {
                 "╚══════════════════════════════════════════════════════════════╝"
         };
 
-        // Type out welcome message with animation
+        // Display welcome message instantly
         for (String line : welcomeLines) {
             ConsoleManager.printCentered(line, ConsoleManager.PRIMARY + ConsoleManager.BOLD);
         }
 
         System.out.println();
-        ConsoleManager.typeText("Loading application...", ConsoleManager.SECONDARY, 50);
-
-        ConsoleManager.showCursor();
-
-        // Brief pause for effect
-        sleep(1500);
+        ConsoleManager.printCentered("Loading application...", ConsoleManager.SECONDARY);
+        System.out.println();
     }
 
     /**
-     * Initialize all system components with enhanced progress feedback
+     * Initialize all system components (fast initialization)
      */
     private static SystemComponents initializeSystem() {
         try {
-            ConsoleManager.clearScreen();
+            // Initialize terminal and console manager first
+            ConsoleManager.initializeTerminal();
 
-            // Fast, simple loading
-            ConsoleManager.showEnhancedLoading("System Initialization", new String[] {}, 1000);
-
-            // Database initialization
+            // Database initialization (only step that might take time)
+            ConsoleManager.print("🔗 Connecting to database...", ConsoleManager.MUTED);
             DatabaseConnectionManager.getInstance();
             ConsoleManager.setDatabaseStatus("Connected");
+            System.out.println(" ✅");
 
-            // Service initialization
+            // Service initialization (instant)
+            ConsoleManager.print("⚙️  Initializing services...", ConsoleManager.MUTED);
             StudentRepository studentRepository = new StudentRepositoryImpl();
             StudentService studentService = new StudentService(studentRepository);
             ExcelService excelService = new ExcelService(studentService, "exports");
+            System.out.println(" ✅");
 
-            logger.info("✅ System initialized successfully");
+            logger.info("System initialized successfully");
 
-            // System initialization complete
+            // Clear and show ready message
             ConsoleManager.clearScreen();
-            ConsoleManager.fadeInText("✅ Initialization Complete", ConsoleManager.SECONDARY + ConsoleManager.BOLD, 8);
-
             System.out.println();
-            MenuSystem.displaySuccess("All components initialized successfully!");
-            MenuSystem.displayInfo("Database: Connected and operational");
-            MenuSystem.displayInfo("Services: Student management and Excel operations ready");
-            MenuSystem.displayInfo("Interface: Terminal interface ready");
-
-            sleep(1500);
+            MenuSystem.displaySuccess("🎓 Student Management System Ready!");
+            MenuSystem.displayInfo("Database: Connected • Services: Loaded • Interface: Active");
+            System.out.println();
 
             return new SystemComponents(studentService, excelService);
 
         } catch (Exception e) {
             logger.error("System initialization failed", e);
             ConsoleManager.setDatabaseStatus("Error");
+            System.out.println(" ❌");
             return null;
         }
     }
@@ -139,17 +133,6 @@ public class App {
      */
     private static void displayInfo(String message) {
         MenuSystem.displayInfo(message);
-    }
-
-    /**
-     * Sleep utility for animations
-     */
-    private static void sleep(int milliseconds) {
-        try {
-            Thread.sleep(milliseconds);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
     }
 
     /**
