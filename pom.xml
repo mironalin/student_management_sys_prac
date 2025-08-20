@@ -46,6 +46,13 @@
       <version>2.1.0-alpha1</version>
     </dependency>
 
+    <!-- JLine 3 Bundle for professional CLI features: tab completion, history, line editing -->
+    <dependency>
+        <groupId>org.jline</groupId>
+        <artifactId>jline</artifactId>
+        <version>3.30.5</version>
+    </dependency>
+
 
     <dependency>
       <groupId>org.apache.poi</groupId>
