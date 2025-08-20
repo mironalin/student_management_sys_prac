@@ -275,11 +275,13 @@ public class MenuSystem {
             }
 
         } catch (UserInterruptException e) {
-            // Ctrl+C pressed
-            System.out.println("\n" + ConsoleManager.INFO_ICON + " Goodbye!");
+            // Ctrl+C pressed - perform clean shutdown
+            System.out.println("\n" + ConsoleManager.INFO_ICON + " Interrupted - shutting down...");
+            performCleanShutdown();
             return false;
         } catch (EndOfFileException e) {
-            // EOF (Ctrl+D)
+            // EOF (Ctrl+D) - perform clean shutdown
+            performCleanShutdown();
             return false;
         } catch (Exception e) {
             displayError("Input error: " + e.getMessage());
@@ -338,7 +340,8 @@ public class MenuSystem {
             return actionResult != null ? actionResult.shouldContinue : true;
 
         } catch (UserInterruptException e) {
-            throw e; // Re-throw to be handled by caller
+            // Re-throw to be handled by caller (will trigger clean shutdown)
+            throw e;
         } catch (Exception e) {
             displayError("Navigation error: " + e.getMessage());
             ConsoleManager.waitForEnter();
@@ -359,7 +362,7 @@ public class MenuSystem {
 
             // Handle Ctrl+C (interrupt)
             if (ch == 3) {
-                throw new UserInterruptException("Interrupted");
+                throw new UserInterruptException("Application interrupted by user");
             }
 
             // Handle Enter key
@@ -393,10 +396,10 @@ public class MenuSystem {
                     }
                 }
 
-                // Invalid input - show error briefly
+                // Invalid input - show error briefly (fast feedback)
                 System.out.print("\r" + ConsoleManager.DANGER + "Invalid key: " + inputChar + ConsoleManager.RESET);
                 try {
-                    Thread.sleep(500);
+                    Thread.sleep(150); // Much faster feedback
                 } catch (InterruptedException ignored) {
                 }
                 System.out.print("\r" + ConsoleManager.CLEAR_LINE);
@@ -481,11 +484,8 @@ public class MenuSystem {
         }
 
         if (item.getAction() != null) {
-            // Clear screen and execute action
+            // Clear screen and execute action instantly
             ConsoleManager.clearScreen();
-
-            // Show loading animation
-            ConsoleManager.showLoading("Loading " + item.getLabel().toLowerCase(), 300);
 
             try {
                 item.getAction().run();
@@ -508,6 +508,28 @@ public class MenuSystem {
         while (running) {
             displayMenu();
             running = handleInput();
+        }
+    }
+
+    /**
+     * Perform clean shutdown when interrupted or forced to exit
+     */
+    private static void performCleanShutdown() {
+        try {
+            ConsoleManager.clearScreen();
+            ConsoleManager.printCentered("🎓 Student Management System", ConsoleManager.PRIMARY + ConsoleManager.BOLD);
+            ConsoleManager.addSmallSpacing();
+            ConsoleManager.printCentered("Application interrupted - cleaning up...", ConsoleManager.MUTED);
+            ConsoleManager.addSmallSpacing();
+
+            // Clean up resources
+            ConsoleManager.cleanup();
+
+        } catch (Exception e) {
+            // Ignore cleanup errors during shutdown
+        } finally {
+            // Force application termination
+            System.exit(0);
         }
     }
 
