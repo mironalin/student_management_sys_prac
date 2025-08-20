@@ -1,10 +1,13 @@
 package ro.***REMOVED***.alinmiron.application;
 
 import java.io.IOException;
+import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,6 +46,13 @@ public class ExcelService {
      */
     public ExcelService(StudentService studentService) {
         this(studentService, "exports");
+    }
+
+    /**
+     * Get the student service for accessing student operations
+     */
+    public StudentService getStudentService() {
+        return studentService;
     }
 
     // =====================================
@@ -238,6 +248,68 @@ public class ExcelService {
 
         logger.info("Successfully exported {} students in age group '{}' to: {}",
                 ageGroupStudents.size(), ageGroup, filePath);
+        return filePath;
+    }
+
+    /**
+     * Export students with grade below a threshold
+     */
+    public String exportStudentsWithMaxGrade(double maxGrade) throws IOException {
+        logger.info("Exporting students with grade below: {}", maxGrade);
+
+        List<Student> allStudents = studentService.getAllStudents();
+        List<Student> filteredStudents = allStudents.stream()
+                .filter(student -> student.getGrade() < maxGrade)
+                .toList();
+
+        String fileName = generateFileName("students_grade_below_" + String.format("%.1f", maxGrade).replace(".", "_"));
+        String filePath = getFullPath(fileName);
+
+        if (filteredStudents.isEmpty()) {
+            logger.warn("No students found with grade below: {}", maxGrade);
+            throw new IllegalStateException("No students found with grade below " + maxGrade);
+        }
+
+        // Use enhanced export with summary
+        excelWriter.writeStudentsWithSummary(
+                filteredStudents,
+                filePath,
+                "Students with Grade Below " + maxGrade,
+                "Grade < " + maxGrade);
+
+        logger.info("Successfully exported {} students with grade below {} to: {}", filteredStudents.size(), maxGrade,
+                filePath);
+        return filePath;
+    }
+
+    /**
+     * Export students by age range
+     */
+    public String exportStudentsByAgeRange(int minAge, int maxAge) throws IOException {
+        logger.info("Exporting students aged {}-{}", minAge, maxAge);
+
+        List<Student> allStudents = studentService.getAllStudents();
+        List<Student> filteredStudents = allStudents.stream()
+                .filter(student -> student.getAge() >= minAge && student.getAge() <= maxAge)
+                .toList();
+
+        String fileName = generateFileName("students_age_" + minAge + "_to_" + maxAge);
+        String filePath = getFullPath(fileName);
+
+        if (filteredStudents.isEmpty()) {
+            logger.warn("No students found in age range: {}-{}", minAge, maxAge);
+            throw new IllegalStateException("No students found in age range " + minAge + "-" + maxAge);
+        }
+
+        // Use enhanced export with summary
+        excelWriter.writeStudentsWithSummary(
+                filteredStudents,
+                filePath,
+                "Students Aged " + minAge + "-" + maxAge,
+                "Age: " + minAge + "-" + maxAge);
+
+        logger.info("Successfully exported {} students aged {}-{} to: {}", filteredStudents.size(), minAge, maxAge,
+                filePath);
         return filePath;
     }
 
@@ -709,6 +781,87 @@ public class ExcelService {
         summary.append("Available Grade Categories: ").append(getAvailableGradeCategories()).append("\n");
         summary.append("Available Age Groups: ").append(getAvailableAgeGroups()).append("\n");
         return summary.toString();
+    }
+
+    /**
+     * Generate timestamp for unique filenames
+     */
+    private String getCurrentTimestamp() {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss");
+        return LocalDateTime.now().format(formatter);
+    }
+
+    /**
+     * Export comprehensive summary statistics to Excel sheet
+     * Includes: Total students, Average grade, Students per age group
+     */
+    public String exportSummaryStatistics() throws IOException {
+        logger.info("Exporting summary statistics to Excel");
+
+        List<Student> allStudents = studentService.getAllStudents();
+
+        if (allStudents.isEmpty()) {
+            throw new IllegalStateException("No students available for summary export");
+        }
+
+        // Calculate summary statistics
+        int totalStudents = allStudents.size();
+        double averageGrade = allStudents.stream()
+                .mapToDouble(Student::getGrade)
+                .average()
+                .orElse(0.0);
+
+        // Calculate age group distribution using Streams API
+        Map<String, Long> ageGroups = allStudents.stream()
+                .collect(Collectors.groupingBy(
+                        student -> {
+                            int age = student.getAge();
+                            if (age < 18)
+                                return "Under 18";
+                            else if (age < 25)
+                                return "18-24";
+                            else if (age < 35)
+                                return "25-34";
+                            else if (age < 50)
+                                return "35-49";
+                            else
+                                return "50+";
+                        },
+                        Collectors.counting()));
+
+        // Debug logging for age groups
+        logger.info("Age group distribution calculated:");
+        ageGroups.forEach((group, count) -> logger.info("  {} -> {} students", group, count));
+
+        // Calculate grade distribution
+        Map<String, Long> gradeDistribution = allStudents.stream()
+                .collect(Collectors.groupingBy(
+                        student -> {
+                            double grade = student.getGrade();
+                            if (grade >= 9.0)
+                                return "Excellent (9.0-10.0)";
+                            else if (grade >= 7.0)
+                                return "Good (7.0-8.9)";
+                            else if (grade >= 5.0)
+                                return "Satisfactory (5.0-6.9)";
+                            else
+                                return "Needs Improvement (<5.0)";
+                        },
+                        Collectors.counting()));
+
+        // Debug logging for grade distribution
+        logger.info("Grade distribution calculated:");
+        gradeDistribution.forEach((category, count) -> logger.info("  {} -> {} students", category, count));
+
+        // Create file with timestamp
+        String fileName = "student_summary_statistics_" + getCurrentTimestamp() + ".xlsx";
+        String filePath = Paths.get(outputDirectory, fileName).toString();
+
+        // Use ExcelWriter to create the summary workbook
+        excelWriter.writeSummaryStatistics(filePath, totalStudents, averageGrade, ageGroups, gradeDistribution);
+
+        logger.info("Summary statistics exported to: {}", filePath);
+        return filePath;
     }
 
 }
