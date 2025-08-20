@@ -166,18 +166,6 @@ public class DisplayRenderer {
     }
 
     /**
-     * Display percentage helper
-     */
-    private static void displayPercentage(int count, int total) {
-        if (total > 0) {
-            double percentage = (count * 100.0) / total;
-            ConsoleManager.println(String.format(" (%.1f%%)", percentage), ConsoleManager.MUTED);
-        } else {
-            System.out.println();
-        }
-    }
-
-    /**
      * Display search results with context
      */
     public static void displaySearchResults(List<Student> results, String searchTerm) {
@@ -207,11 +195,12 @@ public class DisplayRenderer {
     }
 
     /**
-     * Display loading state for operations
+     * Display loading state for operations (instant, no artificial delays)
      */
     public static void displayLoadingState(String operation) {
         System.out.println();
-        ConsoleManager.showLoading("Processing " + operation.toLowerCase(), 1000);
+        ConsoleManager.print("⚡ Processing " + operation.toLowerCase() + "...", ConsoleManager.PRIMARY);
+        System.out.println(" ✅");
         System.out.println();
     }
 

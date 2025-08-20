@@ -7,8 +7,7 @@ import java.util.concurrent.TimeUnit;
 import org.jline.terminal.Terminal;
 import org.jline.terminal.TerminalBuilder;
 import org.jline.terminal.Size;
-import org.jline.utils.AttributedStringBuilder;
-import org.jline.utils.AttributedStyle;
+
 import org.jline.utils.WCWidth;
 
 /**
@@ -33,8 +32,7 @@ public class ConsoleManager {
     public static final String ITALIC = "\u001B[3m";
     public static final String UNDERLINE = "\u001B[4m";
 
-    // Enhanced Color Palette with Theme Support
-    private static ColorTheme currentTheme = ColorTheme.PROFESSIONAL_DARK;
+    // Enhanced Color Palette
 
     // Brand Colors (Professional Blue/Green Scheme)
     public static final String PRIMARY = "\u001B[38;2;0;123;255m"; // Bright Blue
@@ -251,60 +249,6 @@ public class ConsoleManager {
     }
 
     /**
-     * Animate text typing effect
-     */
-    public static void typeText(String text, String style, int delayMs) {
-        hideCursor();
-        for (char c : text.toCharArray()) {
-            print(String.valueOf(c), style);
-            System.out.flush();
-            sleep(delayMs);
-        }
-        showCursor();
-    }
-
-    /**
-     * Simple loading animation
-     */
-    public static void showLoading(String message, int durationMs) {
-        hideCursor();
-        String[] spinners = { "⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏" };
-        int cycles = durationMs / 100;
-
-        for (int i = 0; i < cycles; i++) {
-            clearLine();
-            print(spinners[i % spinners.length] + " " + message, PRIMARY);
-            System.out.flush();
-            sleep(100);
-        }
-
-        clearLine();
-        showCursor();
-    }
-
-    /**
-     * Progress bar animation
-     */
-    public static void showProgressBar(String message, int current, int total) {
-        hideCursor();
-        int barWidth = 40;
-        int progress = (current * barWidth) / total;
-        int percentage = (current * 100) / total;
-
-        clearLine();
-        print("[", WHITE);
-        print("█".repeat(progress), PRIMARY);
-        print("░".repeat(barWidth - progress), MUTED);
-        print(String.format("] %d%% %s", percentage, message), WHITE);
-        System.out.flush();
-
-        if (current >= total) {
-            showCursor();
-            System.out.println();
-        }
-    }
-
-    /**
      * Initialize JLine terminal for enhanced CLI capabilities
      */
     public static void initializeTerminal() {
@@ -386,17 +330,6 @@ public class ConsoleManager {
         System.out.println("Calculated width: " + calculatedWidth);
         System.out.println("Terminal width: " + terminalWidth);
         System.out.println("---");
-    }
-
-    /**
-     * Sleep utility for animations
-     */
-    private static void sleep(int milliseconds) {
-        try {
-            Thread.sleep(milliseconds);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
     }
 
     /**
@@ -553,7 +486,11 @@ public class ConsoleManager {
             System.out.println();
 
             // Brief pause to let user see it
-            sleep(1200);
+            try {
+                Thread.sleep(200); // Much faster feedback
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
 
         } finally {
             toastActive = false;
@@ -583,84 +520,6 @@ public class ConsoleManager {
         }
 
         return width;
-    }
-
-    // ===== ENHANCED ANIMATIONS =====
-
-    /**
-     * Smooth fade-in animation for text
-     */
-    public static void fadeInText(String text, String style, int steps) {
-        System.out.println();
-
-        // Show dots building up - actually visible
-        for (int i = 0; i < 3; i++) {
-            print(".".repeat(i + 1), MUTED);
-            System.out.flush();
-            sleep(400);
-            clearLine();
-        }
-
-        // Show final text with emphasis
-        println("✨ " + text + " ✨", style + BOLD);
-        sleep(800);
-    }
-
-    /**
-     * Smooth slide-in animation for text from left
-     */
-    public static void slideInLeft(String text, String style, int width) {
-        System.out.println();
-
-        // Simple left-to-right reveal that's actually visible
-        String[] frames = { "▶", "▶▶", "▶▶▶" };
-        for (String frame : frames) {
-            print(frame + " ", PRIMARY);
-            System.out.flush();
-            sleep(300);
-        }
-
-        println(text, style + BOLD);
-        sleep(400);
-    }
-
-    /**
-     * Fast, simple loading (no slow progress bars)
-     */
-    public static void showEnhancedLoading(String baseMessage, String[] progressMessages, int totalDuration) {
-        // Much faster loading - max 1 second total
-        String[] spinners = { "⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏" };
-        int cycles = Math.min(8, totalDuration / 125); // Max 8 cycles for speed
-
-        for (int i = 0; i < cycles; i++) {
-            clearLine();
-            print(spinners[i % spinners.length] + " " + baseMessage + "...", PRIMARY);
-            System.out.flush();
-            sleep(125); // Much faster
-        }
-
-        clearLine();
-        println("✅ " + baseMessage + " complete!", SECONDARY);
-        sleep(200); // Brief pause to see completion
-    }
-
-    /**
-     * Smooth transition between screens
-     */
-    public static void smoothTransition(String fromTitle, String toTitle) {
-        // Simple, clear transition that's actually visible
-        System.out.println();
-        println("🔄 " + fromTitle + " → " + toTitle, PRIMARY + BOLD);
-
-        // Brief visual separator
-        for (int i = 0; i < 3; i++) {
-            print("●", SECONDARY);
-            System.out.flush();
-            sleep(250);
-        }
-
-        System.out.println();
-        sleep(300);
     }
 
     // ===== RESPONSIVE LAYOUT UTILITIES =====
@@ -866,85 +725,6 @@ public class ConsoleManager {
     }
 
     /**
-     * Color theme enumeration for enhanced styling
-     */
-    public enum ColorTheme {
-        PROFESSIONAL_DARK,
-        PROFESSIONAL_LIGHT,
-        HIGH_CONTRAST,
-        MINIMAL
-    }
-
-    // ===== ENHANCED STYLING WITH JLINE =====
-
-    /**
-     * Create styled text using JLine's AttributedString
-     */
-    public static String createStyledText(String text, AttributedStyle style) {
-        try {
-            AttributedStringBuilder builder = new AttributedStringBuilder();
-            builder.style(style).append(text);
-            return builder.toAnsi(terminal);
-        } catch (Exception e) {
-            // Fallback to regular text
-            return text;
-        }
-    }
-
-    /**
-     * Create gradient text effect
-     */
-    public static void printGradient(String text, String startColor, String endColor) {
-        if (text.length() <= 1) {
-            print(text, startColor);
-            return;
-        }
-
-        for (int i = 0; i < text.length(); i++) {
-            float ratio = (float) i / (text.length() - 1);
-            String color = interpolateColor(startColor, endColor, ratio);
-            System.out.print(color + text.charAt(i));
-        }
-        System.out.print(RESET);
-    }
-
-    /**
-     * Create rainbow text effect
-     */
-    public static void printRainbow(String text) {
-        String[] colors = {
-                "\u001B[38;2;255;0;0m", // Red
-                "\u001B[38;2;255;165;0m", // Orange
-                "\u001B[38;2;255;255;0m", // Yellow
-                "\u001B[38;2;0;255;0m", // Green
-                "\u001B[38;2;0;0;255m", // Blue
-                "\u001B[38;2;75;0;130m", // Indigo
-                "\u001B[38;2;238;130;238m" // Violet
-        };
-
-        for (int i = 0; i < text.length(); i++) {
-            String color = colors[i % colors.length];
-            System.out.print(color + text.charAt(i));
-        }
-        System.out.print(RESET);
-    }
-
-    /**
-     * Create pulsing text effect
-     */
-    public static void printPulsing(String text, String color) {
-        for (int intensity = 50; intensity <= 255; intensity += 25) {
-            System.out.print("\r" + CLEAR_LINE);
-            String pulseColor = String.format("\u001B[38;2;%d;%d;%dm",
-                    intensity, intensity / 2, intensity / 4);
-            System.out.print(pulseColor + text);
-            System.out.flush();
-            sleep(100);
-        }
-        System.out.print("\r" + CLEAR_LINE + color + text + RESET);
-    }
-
-    /**
      * Create bordered text with enhanced styling
      */
     public static void printBorderedText(String text, String borderStyle, String textStyle) {
@@ -955,85 +735,6 @@ public class ConsoleManager {
         println("│ " + text + " ".repeat(width - text.length() - 1) + "│",
                 borderStyle + textStyle);
         println("└" + border + "┘", borderStyle);
-    }
-
-    /**
-     * Create typewriter effect
-     */
-    public static void printTypewriter(String text, String style) {
-        for (char c : text.toCharArray()) {
-            System.out.print(style + c + RESET);
-            System.out.flush();
-            sleep(50);
-        }
-    }
-
-    /**
-     * Get theme-appropriate colors
-     */
-    public static String getThemeColor(String colorType) {
-        switch (currentTheme) {
-            case PROFESSIONAL_LIGHT:
-                switch (colorType) {
-                    case "primary":
-                        return "\u001B[38;2;37;99;235m";
-                    case "background":
-                        return "\u001B[48;2;248;250;252m";
-                    case "text":
-                        return "\u001B[38;2;17;24;39m";
-                    default:
-                        return PRIMARY;
-                }
-            case HIGH_CONTRAST:
-                switch (colorType) {
-                    case "primary":
-                        return "\u001B[1;97m"; // Bright white
-                    case "background":
-                        return "\u001B[40m"; // Black background
-                    case "text":
-                        return "\u001B[97m"; // White text
-                    default:
-                        return WHITE;
-                }
-            case MINIMAL:
-                switch (colorType) {
-                    case "primary":
-                        return "\u001B[1m"; // Just bold
-                    case "background":
-                        return "";
-                    case "text":
-                        return "";
-                    default:
-                        return "";
-                }
-            default: // PROFESSIONAL_DARK
-                switch (colorType) {
-                    case "primary":
-                        return PRIMARY;
-                    case "background":
-                        return BACKGROUND;
-                    case "text":
-                        return WHITE;
-                    default:
-                        return PRIMARY;
-                }
-        }
-    }
-
-    /**
-     * Set color theme
-     */
-    public static void setColorTheme(ColorTheme theme) {
-        currentTheme = theme;
-    }
-
-    /**
-     * Simple color interpolation for gradients
-     */
-    private static String interpolateColor(String startColor, String endColor, float ratio) {
-        // Simplified interpolation - in a full implementation,
-        // we should parse RGB values and interpolate properly
-        return ratio < 0.5f ? startColor : endColor;
     }
 
     /**
