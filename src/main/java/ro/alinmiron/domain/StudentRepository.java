@@ -1,4 +1,4 @@
-package ro.***REMOVED***.alinmiron.domain;
+package ro.alinmiron.domain;
 
 import java.util.List;
 import java.util.Optional;

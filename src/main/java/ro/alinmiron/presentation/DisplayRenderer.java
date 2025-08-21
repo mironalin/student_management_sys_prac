@@ -1,10 +1,10 @@
-package ro.***REMOVED***.alinmiron.presentation;
-
-import ro.***REMOVED***.alinmiron.domain.Student;
-import ro.***REMOVED***.alinmiron.application.StudentStatistics;
+package ro.alinmiron.presentation;
 
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+
+import ro.alinmiron.application.StudentStatistics;
+import ro.alinmiron.domain.Student;
 
 /**
  * Professional data display renderer with tables, statistics, and visual

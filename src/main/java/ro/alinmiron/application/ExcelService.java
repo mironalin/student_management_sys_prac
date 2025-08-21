@@ -1,4 +1,4 @@
-package ro.***REMOVED***.alinmiron.application;
+package ro.alinmiron.application;
 
 import java.io.IOException;
 import java.nio.file.Paths;
@@ -12,9 +12,9 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ro.***REMOVED***.alinmiron.domain.Student;
-import ro.***REMOVED***.alinmiron.infrastructure.excel.ExcelWriter;
-import ro.***REMOVED***.alinmiron.infrastructure.excel.ExcelReader;
+import ro.alinmiron.domain.Student;
+import ro.alinmiron.infrastructure.excel.ExcelReader;
+import ro.alinmiron.infrastructure.excel.ExcelWriter;
 
 /**
  * Application service for Excel operations.

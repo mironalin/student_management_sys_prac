@@ -115,4 +115,4 @@ echo -e "${CYAN}🛑 Press Ctrl+C to stop the application${NC}"
 echo
 
 # Start the application
-exec mvn exec:java -Dexec.mainClass="ro.***REMOVED***.alinmiron.App" -q
+exec mvn exec:java -Dexec.mainClass="ro.alinmiron.App" -q

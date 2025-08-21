@@ -1,15 +1,15 @@
-package ro.***REMOVED***.alinmiron;
+package ro.alinmiron;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ro.***REMOVED***.alinmiron.infrastructure.database.DatabaseConnectionManager;
-import ro.***REMOVED***.alinmiron.infrastructure.repository.StudentRepositoryImpl;
-import ro.***REMOVED***.alinmiron.application.StudentService;
-import ro.***REMOVED***.alinmiron.application.ExcelService;
-import ro.***REMOVED***.alinmiron.domain.StudentRepository;
-import ro.***REMOVED***.alinmiron.presentation.*;
-import ro.***REMOVED***.alinmiron.presentation.controllers.MainConsoleController;
+import ro.alinmiron.application.ExcelService;
+import ro.alinmiron.application.StudentService;
+import ro.alinmiron.domain.StudentRepository;
+import ro.alinmiron.infrastructure.database.DatabaseConnectionManager;
+import ro.alinmiron.infrastructure.repository.StudentRepositoryImpl;
+import ro.alinmiron.presentation.*;
+import ro.alinmiron.presentation.controllers.MainConsoleController;
 
 /**
  * Student Management System - Main Entry Point

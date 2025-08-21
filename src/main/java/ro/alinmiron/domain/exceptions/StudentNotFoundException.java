@@ -1,4 +1,4 @@
-package ro.***REMOVED***.alinmiron.domain.exceptions;
+package ro.alinmiron.domain.exceptions;
 
 /**
  * Domain exception for when a student cannot be found.

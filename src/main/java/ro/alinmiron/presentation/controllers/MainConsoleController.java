@@ -1,12 +1,12 @@
-package ro.***REMOVED***.alinmiron.presentation.controllers;
+package ro.alinmiron.presentation.controllers;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ro.***REMOVED***.alinmiron.application.StudentService;
-import ro.***REMOVED***.alinmiron.presentation.ConsoleManager;
-import ro.***REMOVED***.alinmiron.presentation.MenuSystem;
-import ro.***REMOVED***.alinmiron.application.ExcelService;
+import ro.alinmiron.application.ExcelService;
+import ro.alinmiron.application.StudentService;
+import ro.alinmiron.presentation.ConsoleManager;
+import ro.alinmiron.presentation.MenuSystem;
 
 /**
  * Main console controller for the Student Management System.

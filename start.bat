@@ -103,7 +103,7 @@ echo 🛑 Press Ctrl+C to stop the application
 echo.
 
 REM Start the application
-mvn exec:java -Dexec.mainClass="ro.***REMOVED***.alinmiron.App" -q
+mvn exec:java -Dexec.mainClass="ro.alinmiron.App" -q
 
 REM Keep window open if there's an error
 if %errorlevel% neq 0 (

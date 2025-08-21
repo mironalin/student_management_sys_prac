@@ -1,4 +1,4 @@
-package ro.***REMOVED***.alinmiron.infrastructure.repository;
+package ro.alinmiron.infrastructure.repository;
 
 import java.sql.Connection;
 import java.sql.Date;
@@ -14,11 +14,11 @@ import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ro.***REMOVED***.alinmiron.domain.Student;
-import ro.***REMOVED***.alinmiron.domain.StudentRepository;
-import ro.***REMOVED***.alinmiron.domain.exceptions.InvalidStudentDataException;
-import ro.***REMOVED***.alinmiron.domain.exceptions.StudentNotFoundException;
-import ro.***REMOVED***.alinmiron.infrastructure.database.DatabaseConnectionManager;
+import ro.alinmiron.domain.Student;
+import ro.alinmiron.domain.StudentRepository;
+import ro.alinmiron.domain.exceptions.InvalidStudentDataException;
+import ro.alinmiron.domain.exceptions.StudentNotFoundException;
+import ro.alinmiron.infrastructure.database.DatabaseConnectionManager;
 
 public class StudentRepositoryImpl implements StudentRepository {
     private static final Logger logger = LoggerFactory.getLogger(StudentRepositoryImpl.class);

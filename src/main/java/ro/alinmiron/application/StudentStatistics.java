@@ -1,4 +1,4 @@
-package ro.***REMOVED***.alinmiron.application;
+package ro.alinmiron.application;
 
 /**
  * Value object for student statistics.

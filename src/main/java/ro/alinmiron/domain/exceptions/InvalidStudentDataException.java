@@ -1,4 +1,4 @@
-package ro.***REMOVED***.alinmiron.domain.exceptions;
+package ro.alinmiron.domain.exceptions;
 
 /**
  * Domain exception for invalid student data or business rule violations.

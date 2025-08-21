@@ -1,4 +1,4 @@
-package ro.***REMOVED***.alinmiron.application;
+package ro.alinmiron.application;
 
 import java.time.LocalDate;
 import java.util.Comparator;
@@ -10,10 +10,10 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ro.***REMOVED***.alinmiron.domain.Student;
-import ro.***REMOVED***.alinmiron.domain.StudentRepository;
-import ro.***REMOVED***.alinmiron.domain.exceptions.InvalidStudentDataException;
-import ro.***REMOVED***.alinmiron.domain.exceptions.StudentNotFoundException;
+import ro.alinmiron.domain.Student;
+import ro.alinmiron.domain.StudentRepository;
+import ro.alinmiron.domain.exceptions.InvalidStudentDataException;
+import ro.alinmiron.domain.exceptions.StudentNotFoundException;
 
 /**
  * Application service for Student management using hybrid approach:

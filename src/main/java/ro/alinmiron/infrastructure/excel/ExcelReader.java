@@ -1,4 +1,4 @@
-package ro.***REMOVED***.alinmiron.infrastructure.excel;
+package ro.alinmiron.infrastructure.excel;
 
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -19,8 +19,8 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ro.***REMOVED***.alinmiron.domain.Student;
-import ro.***REMOVED***.alinmiron.domain.exceptions.InvalidStudentDataException;
+import ro.alinmiron.domain.Student;
+import ro.alinmiron.domain.exceptions.InvalidStudentDataException;
 
 /**
  * Infrastructure class for reading Excel files and parsing student data.

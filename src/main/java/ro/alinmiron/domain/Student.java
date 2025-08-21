@@ -1,11 +1,11 @@
-package ro.***REMOVED***.alinmiron.domain;
+package ro.alinmiron.domain;
 
 import java.time.LocalDate;
 import java.time.Period;
 
 import org.apache.commons.validator.routines.EmailValidator;
 
-import ro.***REMOVED***.alinmiron.domain.exceptions.InvalidStudentDataException;
+import ro.alinmiron.domain.exceptions.InvalidStudentDataException;
 
 /**
  * Student domain entity with embedded business rules.

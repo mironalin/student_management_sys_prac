@@ -1,4 +1,4 @@
-package ro.***REMOVED***.alinmiron.presentation;
+package ro.alinmiron.presentation;
 
 import java.util.List;
 import java.util.ArrayList;

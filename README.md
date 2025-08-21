@@ -114,7 +114,7 @@ The scripts will automatically:
 ```bash
 # Build and run (Flyway will automatically create tables)
 mvn clean compile
-mvn exec:java -Dexec.mainClass="ro.***REMOVED***.alinmiron.App"
+mvn exec:java -Dexec.mainClass="ro.alinmiron.App"
 ```
 
 ### First Run
@@ -266,7 +266,7 @@ Built with **Domain-Driven Design (DDD)** principles:
 ├── logs/                                  # Application logs directory
 └── src/
     ├── main/
-    │   ├── java/ro/***REMOVED***/alinmiron/
+    │   ├── java/ro/alinmiron/
     │   │   ├── App.java                   # 🚀 Main application entry point
     │   │   ├── domain/                    # 🏛️ Domain Layer (Business Logic)
     │   │   │   ├── Student.java           # Domain entity with business rules
@@ -301,7 +301,7 @@ Built with **Domain-Driven Design (DDD)** principles:
     │       ├── logback.xml               # Logging configuration
     │       └── db/migration/             # Database schema migrations
     │           └── V1__Create_students_table.sql
-    └── test/java/ro/***REMOVED***/alinmiron/   # 🧪 Test directory (empty - ready for tests)
+    └── test/java/ro/alinmiron/   # 🧪 Test directory (empty - ready for tests)
 ```
 
 ## 📊 Code Examples
@@ -517,7 +517,7 @@ start.bat           # Windows
 mvn clean compile
 
 # Run application
-mvn exec:java -Dexec.mainClass="ro.***REMOVED***.alinmiron.App"
+mvn exec:java -Dexec.mainClass="ro.alinmiron.App"
 
 # Package for distribution
 mvn package

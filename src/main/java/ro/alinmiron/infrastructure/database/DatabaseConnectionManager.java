@@ -1,4 +1,4 @@
-package ro.***REMOVED***.alinmiron.infrastructure.database;
+package ro.alinmiron.infrastructure.database;
 
 import java.io.IOException;
 import java.io.InputStream;
